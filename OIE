@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optimal Operation Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f9;
+            margin: 0;
+            padding: 20px;
+        }
+        .dashboard {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        label {
+            font-weight: bold;
+        }
+        input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            padding: 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .output-section {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 4px;
+        }
+        .output-section p {
+            margin: 5px 0;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <h1>Optimal Operation Dashboard</h1>
+        <div class="input-section">
+            <label for="cooling_load">ChPlt.cooling_load:</label>
+            <input type="number" id="cooling_load" placeholder="Enter value (e.g., 500)">
+            
+            <label for="outdoor_wbtemp">ChPlt.outdoor_wbtemp:</label>
+            <input type="number" id="outdoor_wbtemp" placeholder="Enter value (e.g., 10)">
+            
+            <button onclick="findNearest()">Find Optimal Operation</button>
+        </div>
+        <div class="output-section" id="output">
+            <p>Best Optimal Operation will appear here.</p>
+        </div>
+    </div>
+
+    <script>
+        // Sample data extracted from CSV (replace with full array for production)
+        const data = [
+            { cooling_load: 500, outdoor_wbtemp: 10, ch_on_off_pattern: "('6',)", ct_on_off_tag_pattern: "('1L',)", chwp_on_off_tag_pattern: "('0L', '0M', '1S')", cdwp_on_off_tag_pattern: "('0L', '0M', '1S')" },
+            { cooling_load: 500, outdoor_wbtemp: 12, ch_on_off_pattern: "('6',)", ct_on_off_tag_pattern: "('1L',)", chwp_on_off_tag_pattern: "('0L', '0M', '1S')", cdwp_on_off_tag_pattern: "('0L', '0M', '1S')" },
+            { cooling_load: 500, outdoor_wbtemp: 14, ch_on_off_pattern: "('6',)", ct_on_off_tag_pattern: "('1L',)", chwp_on_off_tag_pattern: "('0L', '0M', '1S')", cdwp_on_off_tag_pattern: "('0L', '0M', '1S')" },
+            { cooling_load: 500, outdoor_wbtemp: 16, ch_on_off_pattern: "('6',)", ct_on_off_tag_pattern: "('1L',)", chwp_on_off_tag_pattern: "('0L', '0M', '1S')", cdwp_on_off_tag_pattern: "('0L', '0M', '1S')" },
+            { cooling_load: 500, outdoor_wbtemp: 18, ch_on_off_pattern: "('6',)", ct_on_off_tag_pattern: "('1L',)", chwp_on_off_tag_pattern: "('0L', '0M', '1S')", cdwp_on_off_tag_pattern: "('0L', '0M', '1S')" },
+            { cooling_load: 500, outdoor_wbtemp: 20, ch_on_off_pattern: "('6',)", ct_on_off_tag_pattern: "('1L',)", chwp_on_off_tag_pattern: "('0L', '0M', '1S')", cdwp_on_off_tag_pattern: "('0L', '0M', '1S')" },
+            { cooling_load: 500, outdoor_wbtemp: 22, ch_on_off_pattern: "('7',)", ct_on_off_tag_pattern: "('1L',)", chwp_on_off_tag_pattern: "('0L', '0M', '1S')", cdwp_on_off_tag_pattern: "('0L', '0M', '1S')" },
+            { cooling_load: 500, outdoor_wbtemp: 24, ch_on_off_pattern: "('7',)", ct_on_off_tag_pattern: "('1L',)", chwp_on_off_tag_pattern: "('0L', '0M', '1S')", cdwp_on_off_tag_pattern: "('0L', '0M', '1S')" },
+            { cooling_load: 500, outdoor_wbtemp: 26, ch_on_off_pattern: "('7',)", ct_on_off_tag_pattern: "('1L',)", chwp_on_off_tag_pattern: "('0L', '0M', '1S')", cdwp_on_off_tag_pattern: "('0L', '0M', '1S')" },
+            { cooling_load: 500, outdoor_wbtemp: 28, ch_on_off_pattern: "('7',)", ct_on_off_tag_pattern: "('1L',)", chwp_on_off_tag_pattern: "('0L', '0M', '1S')", cdwp_on_off_tag_pattern: "('0L', '0M', '1S')" },
+            { cooling_load: 500, outdoor_wbtemp: 30, ch_on_off_pattern: "('7',)", ct_on_off_tag_pattern: "('1L',)", chwp_on_off_tag_pattern: "('0L', '0M', '1S')", cdwp_on_off_tag_pattern: "('0L', '0M', '1S')" },
+            { cooling_load: 500, outdoor_wbtemp: 32, ch_on_off_pattern: "('7',)", ct_on_off_tag_pattern: "('1L',)", chwp_on_off_tag_pattern: "('0L', '0M', '1S')", cdwp_on_off_tag_pattern: "('0L', '0M', '1S')" },
+            { cooling_load: 1100, outdoor_wbtemp: 10, ch_on_off_pattern: "('6',)", ct_on_off_tag_pattern: "('1L',)", chwp_on_off_tag_pattern: "('0L', '0M', '1S')", cdwp_on_off_tag_pattern: "('0L', '0M', '1S')" },
+            // Add more rows from full CSV here... (e.g., up to row 311)
+            { cooling_load: 15500, outdoor_wbtemp: 32, ch_on_off_pattern: "('3', '4', '5')", ct_on_off_tag_pattern: "('7L',)", chwp_on_off_tag_pattern: "('2L', '1M', '0S')", cdwp_on_off_tag_pattern: "('2L', '1M', '0S')" }
+        ];
+
+        function findNearest() {
+            const clInput = parseFloat(document.getElementById('cooling_load').value);
+            const wbInput = parseFloat(document.getElementById('outdoor_wbtemp').value);
+            
+            if (isNaN(clInput) || isNaN(wbInput)) {
+                alert('Please enter valid numbers for both inputs.');
+                return;
+            }
+            
+            let minDist = Infinity;
+            let nearest = null;
+            
+            data.forEach(row => {
+                const dist = Math.sqrt(
+                    Math.pow(row.cooling_load - clInput, 2) + 
+                    Math.pow(row.outdoor_wbtemp - wbInput, 2)
+                );
+                if (dist < minDist) {
+                    minDist = dist;
+                    nearest = row;
+                }
+            });
+            
+            const outputDiv = document.getElementById('output');
+            if (nearest) {
+                outputDiv.innerHTML = `
+                    <strong>Best Optimal Operation:</strong><br>
+                    1. ChPlt.ch_on_off_pattern: ${nearest.ch_on_off_pattern}<br>
+                    2. ChPlt.ct_on_off_tag_pattern: ${nearest.ct_on_off_tag_pattern}<br>
+                    3. ChPlt.chwp_on_off_tag_pattern: ${nearest.chwp_on_off_tag_pattern}<br>
+                    4. ChPlt.cdwp_on_off_tag_pattern: ${nearest.cdwp_on_off_tag_pattern}
+                `;
+            } else {
+                outputDiv.innerHTML = '<p>No data available.</p>';
+            }
+        }
+    </script>
+</body>
+</html>
